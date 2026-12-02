@@ -1,12 +1,11 @@
 const express = require('express');
-const cors = require('cors');
 
 const app = express();
+app.disable('x-powered-by');
+app.use(express.json());
+
 const port = process.env.PORT || 3000;
 const apiUrl = process.env.API_URL || 'http://localhost:4000/api/productos';
-
-app.use(cors());
-app.use(express.json());
 
 app.get('/', async (req, res) => {
   try {
@@ -17,7 +16,7 @@ app.get('/', async (req, res) => {
       conectadoA: apiUrl,
       catalogo: data
     });
-  } catch (error) {
+  } catch {
     res.status(500).json({ error: 'No se pudo conectar a catalogo-api' });
   }
 });
@@ -26,6 +25,10 @@ app.get('/health', (req, res) => {
   res.json({ status: 'OK', servicio: 'tienda-web' });
 });
 
-app.listen(port, () => {
-  console.log(`Tienda Web corriendo en puerto ${port}`);
-});
+if (require.main === module) {
+  app.listen(port, () => {
+    console.log(`Tienda Web corriendo en puerto ${port}`);
+  });
+}
+
+module.exports = app;
